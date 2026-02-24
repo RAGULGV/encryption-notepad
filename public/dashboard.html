@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Notes</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin-top: 10px;
+        }
+
+        #notes {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .note {
+            border-bottom: 1px solid #ddd;
+            padding: 10px 0;
+        }
+
+        .actions {
+            margin-top: 5px;
+        }
+
+        .actions a, .actions button {
+            margin-right: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>My Encrypted Notes</h2>
+
+<!-- Save note form -->
+<form action="/encrypt" method="POST">
+    <input type="hidden" id="username" name="username">
+    <textarea name="text" rows="4" placeholder="Type your note..." required></textarea>
+    <br>
+    <button type="submit">Save Note</button>
+</form>
+
+<div id="notes">
+    <h3>Your Notes</h3>
+    <div id="notesList"></div>
+</div>
+
+<script>
+    const username = localStorage.getItem("username");
+    document.getElementById("username").value = username;
+
+    fetch("/texts/" + username)
+        .then(res => res.json())
+        .then(data => {
+            let notesDiv = document.getElementById("notesList");
+
+            data.forEach(note => {
+                let div = document.createElement("div");
+                div.className = "note";
+
+                div.innerHTML = `
+                    <p>${note.encryptedText}</p>
+
+                    <div class="actions">
+                        <a href="/delete/${note._id}">Delete</a>
+
+                        <form action="/edit/${note._id}" method="POST" style="display:inline;">
+                            <input type="text" name="text" placeholder="Edit note" required>
+                            <button type="submit">Edit</button>
+                        </form>
+                    </div>
+                `;
+
+                notesDiv.appendChild(div);
+            });
+        });
+</script>
+
+</body>
+</html>
